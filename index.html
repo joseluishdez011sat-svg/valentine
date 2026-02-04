@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>💛 will you be my valentine ?</title>
+
+  <style>
+    body{
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      margin:0; min-height:100vh;
+      display:grid; place-items:center;
+      background: radial-gradient(circle at top, #ffffff, #fff4fa 55%, #ffffff 100%);
+      overflow:hidden;
+    }
+
+    .card{
+      width:min(560px, 92vw);
+      text-align:center;
+      padding:18px 16px 26px;
+    }
+
+    .pic-wrap{
+      display:grid;
+      place-items:center;
+      margin-bottom: 10px;
+      gap: 12px;
+    }
+
+    .pic{
+      width:min(320px, 76vw);
+      border-radius:14px;
+      border: 1px solid #eee;
+      box-shadow: 0 6px 20px rgba(0,0,0,.08);
+      background:#fff;
+    }
+
+    /* Foto de ustedes (oculta al inicio) */
+    #usPhoto{
+      display:none;
+      width:min(360px, 82vw);
+      border-radius:16px;
+      border: 1px solid #eee;
+      box-shadow: 0 8px 26px rgba(0,0,0,.10);
+      background:#fff;
+    }
+
+    h2{ margin: 10px 0 18px; font-weight: 800; }
+
+    .row{
+      position:relative;
+      height:120px; /* espacio para que "No" se mueva */
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      gap:18px;
+    }
+
+    button{
+      border:1px solid #e6e6e6;
+      background:#fff;
+      padding:12px 22px;
+      border-radius:12px;
+      font-size:18px;
+      cursor:pointer;
+      box-shadow:0 2px 10px rgba(0,0,0,.06);
+      user-select:none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    #yesBtn{
+      font-weight:900;
+      border-color:#ffd1e6;
+    }
+
+    #noBtn{
+      position:absolute;
+      left: 55%;
+      top: 50%;
+      transform: translate(-50%,-50%);
+    }
+
+    #msg{
+      margin-top:16px;
+      font-size:20px;
+      display:none;
+      font-weight:800;
+    }
+
+    /* Nuevo botón final */
+    #finalBtn{
+      display:none;
+      margin-top:14px;
+      font-weight:900;
+      border-color:#ffe08a;
+    }
+
+    /* Corazones */
+    .heart{
+      position:fixed;
+      left:0; top:0;
+      pointer-events:none;
+      will-change: transform, opacity;
+      animation: floatUp linear forwards;
+      filter: drop-shadow(0 4px 10px rgba(0,0,0,.12));
+    }
+
+    @keyframes floatUp{
+      0%   { transform: translate(var(--x), 110vh) scale(var(--s)) rotate(var(--r)); opacity: 0; }
+      10%  { opacity: 1; }
+      100% { transform: translate(calc(var(--x) + var(--drift)), -18vh) scale(var(--s)) rotate(calc(var(--r) + 120deg)); opacity: 0; }
+    }
+
+    /* Mini pop */
+    .pop{ animation: pop 320ms ease; }
+    @keyframes pop{
+      0%{ transform: scale(1); }
+      50%{ transform: scale(1.08); }
+      100%{ transform: scale(1); }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="card">
+    <div class="pic-wrap">
+      <!-- Imagen inicial -->
+      <img id="pic" class="pic" src="minion_pareja.gif" alt="Minion pareja" />
+
+      <!-- Foto de ustedes: pon tu archivo en la misma carpeta con este nombre -->
+      <img id="usPhoto" src="nosotros.jpeg" alt="Nosotros" />
+    </div>
+
+    <h2 id="question"> will you be my valentine CHUY? 💘</h2>
+
+    <div class="row" id="arena">
+      <button id="yesBtn">MEGA SI!</button>
+      <button id="noBtn">NAAA CREOO</button>
+    </div>
+
+    <div id="msg"> PD: ¡YOU ARE SO HOT BABY! 🔥🥵❤️🔥🥵❤️🔥🥵❤️</div>
+
+    <!-- Botón que aparece al final -->
+    <button id="finalBtn">Ver nuestra foto 📸</button>
+  </div>
+
+  <script>
+    const arena = document.getElementById('arena');
+    const yesBtn = document.getElementById('yesBtn');
+    const noBtn  = document.getElementById('noBtn');
+    const msg    = document.getElementById('msg');
+    const question = document.getElementById('question');
+    const pic = document.getElementById('pic');
+
+    const finalBtn = document.getElementById('finalBtn');
+    const usPhoto = document.getElementById('usPhoto');
+
+    function moveNo(){
+      const rect = arena.getBoundingClientRect();
+      const btn  = noBtn.getBoundingClientRect();
+
+      const padding = 8;
+      const maxX = rect.width  - btn.width  - padding;
+      const maxY = rect.height - btn.height - padding;
+
+      const x = Math.max(padding, Math.floor(Math.random() * maxX));
+      const y = Math.max(padding, Math.floor(Math.random() * maxY));
+
+      noBtn.style.left = `${x}px`;
+      noBtn.style.top  = `${y}px`;
+      noBtn.style.transform = `translate(0,0)`;
+    }
+
+    // Móvil: al intentar tocar “No”
+    noBtn.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      moveNo();
+    }, { passive: false });
+
+    // PC: al acercar el mouse
+    noBtn.addEventListener('mouseenter', () => {
+      moveNo();
+    });
+
+    // Si alcanzan a dar click
+    noBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      moveNo();
+    });
+
+    // Corazones al presionar YES
+    function spawnHearts(total = 120){
+      function createHeart(){
+        const el = document.createElement('div');
+        el.className = 'heart';
+
+        const hearts = ['💖','💘','💝','💗','💞','💕'];
+        el.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+
+        const x = Math.random() * 100;
+        const drift = (Math.random() * 30 - 15);
+        const s = 0.8 + Math.random() * 1.6;
+        const r = (Math.random() * 60 - 30);
+        const t = 1.8 + Math.random() * 1.8;
+
+        el.style.setProperty('--x', `${x}vw`);
+        el.style.setProperty('--drift', `${drift}vw`);
+        el.style.setProperty('--s', s);
+        el.style.setProperty('--r', `${r}deg`);
+        el.style.animationDuration = `${t}s`;
+        el.style.fontSize = `${18 + Math.random() * 30}px`;
+
+        document.body.appendChild(el);
+        el.addEventListener('animationend', () => el.remove());
+      }
+
+      let created = 0;
+      const interval = setInterval(() => {
+        for(let i=0;i<3;i++){
+          if(created >= total) break;
+          createHeart();
+          created++;
+        }
+        if(created >= total) clearInterval(interval);
+      }, 35);
+
+      setTimeout(() => clearInterval(interval), 4200);
+    }
+
+    yesBtn.addEventListener('click', () => {
+      msg.style.display = 'block';
+      question.textContent = "❤️‍🔥 ¡NICEEEEEE!";
+      yesBtn.classList.add('pop');
+
+      // cambia imagen cuando diga YES (si tienes el gif)
+      pic.src = "minion_feliz.gif";
+      pic.alt = "Minion feliz";
+
+      // desactiva botones
+      yesBtn.disabled = true;
+      noBtn.disabled = true;
+      noBtn.style.opacity = '0.5';
+
+      // muestra el botón final
+      finalBtn.style.display = 'inline-block';
+
+      spawnHearts(150);
+    });
+
+    finalBtn.addEventListener('click', () => {
+      // muestra la foto de ustedes
+      usPhoto.style.display = 'block';
+      usPhoto.classList.add('pop');
+
+      // opcional: cambia texto
+      question.textContent = "💛 Nosotros 🥹";
+      finalBtn.textContent = "Awwww 😭💖";
+      finalBtn.disabled = true;
+
+      // opcional: vuelve a soltar corazones
+      spawnHearts(120);
+    });
+
+    // posición inicial
+    moveNo();
+  </script>
+</body>
+</html>
