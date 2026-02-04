@@ -95,6 +95,13 @@
       border-color:#ffe08a;
     }
 
+    /* Hint para activar audio */
+    #audioHint{
+      margin-top: 10px;
+      font-size: 13px;
+      opacity: .65;
+    }
+
     /* Corazones */
     .heart{
       position:fixed;
@@ -142,7 +149,22 @@
 
     <!-- Botón que aparece al final -->
     <button id="finalBtn">Ver nuestra foto 📸</button>
+
+    <div id="audioHint">🎶 Tip: toca cualquier parte para activar la canción</div>
   </div>
+
+  <!-- 🎶 Música: All of Me (YouTube embed) -->
+  <!-- Arranca con autoplay + mute (esto suele permitir que "inicie") -->
+  <iframe
+    id="ytMusic"
+    width="0"
+    height="0"
+    src="https://www.youtube.com/embed/450p7goxZqg?autoplay=1&mute=1&playsinline=1"
+    title="All of Me - John Legend"
+    frameborder="0"
+    allow="autoplay; encrypted-media"
+    allowfullscreen
+  ></iframe>
 
   <script>
     const arena = document.getElementById('arena');
@@ -154,6 +176,24 @@
 
     const finalBtn = document.getElementById('finalBtn');
     const usPhoto = document.getElementById('usPhoto');
+
+    // Música
+    const ytMusic = document.getElementById('ytMusic');
+    const audioHint = document.getElementById('audioHint');
+    let audioActivated = false;
+
+    // En móviles, para que suene con seguridad:
+    // en el primer tap/click, recargamos el iframe sin mute
+    function activateAudioOnce(){
+      if(audioActivated) return;
+      audioActivated = true;
+      ytMusic.src = "https://www.youtube.com/embed/450p7goxZqg?autoplay=1&playsinline=1";
+      if(audioHint) audioHint.style.display = "none";
+    }
+
+    // Cualquier interacción en la página activa el audio
+    window.addEventListener('pointerdown', activateAudioOnce, { once: true });
+    window.addEventListener('touchstart', activateAudioOnce, { once: true, passive: true });
 
     function moveNo(){
       const rect = arena.getBoundingClientRect();
