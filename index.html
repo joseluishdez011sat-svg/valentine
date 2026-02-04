@@ -35,7 +35,6 @@
       background:#fff;
     }
 
-    /* Foto de ustedes (oculta al inicio) */
     #usPhoto{
       display:none;
       width:min(360px, 82vw);
@@ -49,7 +48,7 @@
 
     .row{
       position:relative;
-      height:120px; /* espacio para que "No" se mueva */
+      height:120px;
       display:flex;
       justify-content:center;
       align-items:center;
@@ -68,15 +67,11 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    #yesBtn{
-      font-weight:900;
-      border-color:#ffd1e6;
-    }
+    #yesBtn{ font-weight:900; border-color:#ffd1e6; }
 
     #noBtn{
       position:absolute;
-      left: 55%;
-      top: 50%;
+      left:55%; top:50%;
       transform: translate(-50%,-50%);
     }
 
@@ -87,7 +82,6 @@
       font-weight:800;
     }
 
-    /* Nuevo botón final */
     #finalBtn{
       display:none;
       margin-top:14px;
@@ -95,14 +89,6 @@
       border-color:#ffe08a;
     }
 
-    /* Hint para activar audio */
-    #audioHint{
-      margin-top: 10px;
-      font-size: 13px;
-      opacity: .65;
-    }
-
-    /* Corazones */
     .heart{
       position:fixed;
       left:0; top:0;
@@ -118,7 +104,6 @@
       100% { transform: translate(calc(var(--x) + var(--drift)), -18vh) scale(var(--s)) rotate(calc(var(--r) + 120deg)); opacity: 0; }
     }
 
-    /* Mini pop */
     .pop{ animation: pop 320ms ease; }
     @keyframes pop{
       0%{ transform: scale(1); }
@@ -131,10 +116,7 @@
 <body>
   <div class="card">
     <div class="pic-wrap">
-      <!-- Imagen inicial -->
       <img id="pic" class="pic" src="minion_pareja.gif" alt="Minion pareja" />
-
-      <!-- Foto de ustedes: pon tu archivo en la misma carpeta con este nombre -->
       <img id="usPhoto" src="nosotros.jpeg" alt="Nosotros" />
     </div>
 
@@ -146,25 +128,14 @@
     </div>
 
     <div id="msg"> PD: ¡YOU ARE SO HOT BABY! 🔥🥵❤️🔥🥵❤️🔥🥵❤️</div>
-
-    <!-- Botón que aparece al final -->
     <button id="finalBtn">Ver nuestra foto 📸</button>
-
-    <div id="audioHint">🎶 Tip: toca cualquier parte para activar la canción</div>
   </div>
 
-  <!-- 🎶 Música: All of Me (YouTube embed) -->
-  <!-- Arranca con autoplay + mute (esto suele permitir que "inicie") -->
-  <iframe
-    id="ytMusic"
-    width="0"
-    height="0"
-    src="https://www.youtube.com/embed/450p7goxZqg?autoplay=1&mute=1&playsinline=1"
-    title="All of Me - John Legend"
-    frameborder="0"
-    allow="autoplay; encrypted-media"
-    allowfullscreen
-  ></iframe>
+  <!-- 🎵 AUDIO LOCAL (funciona en celular) -->
+  <audio id="bgMusic" preload="auto">
+    <source src="all_of_me.mp3" type="audio/mpeg">
+    Tu navegador no soporta audio.
+  </audio>
 
   <script>
     const arena = document.getElementById('arena');
@@ -173,135 +144,93 @@
     const msg    = document.getElementById('msg');
     const question = document.getElementById('question');
     const pic = document.getElementById('pic');
-
     const finalBtn = document.getElementById('finalBtn');
     const usPhoto = document.getElementById('usPhoto');
 
-    // Música
-    const ytMusic = document.getElementById('ytMusic');
-    const audioHint = document.getElementById('audioHint');
-    let audioActivated = false;
+    const bgMusic = document.getElementById('bgMusic');
+    let musicStarted = false;
 
-    // En móviles, para que suene con seguridad:
-    // en el primer tap/click, recargamos el iframe sin mute
-    function activateAudioOnce(){
-      if(audioActivated) return;
-      audioActivated = true;
-      ytMusic.src = "https://www.youtube.com/embed/450p7goxZqg?autoplay=1&playsinline=1";
-      if(audioHint) audioHint.style.display = "none";
+    function startMusic(){
+      if(musicStarted) return;
+      musicStarted = true;
+      bgMusic.volume = 0.8;
+      bgMusic.play().catch(()=>{});
     }
 
-    // Cualquier interacción en la página activa el audio
-    window.addEventListener('pointerdown', activateAudioOnce, { once: true });
-    window.addEventListener('touchstart', activateAudioOnce, { once: true, passive: true });
+    document.addEventListener('touchstart', startMusic, { once:true });
+    document.addEventListener('click', startMusic, { once:true });
 
     function moveNo(){
       const rect = arena.getBoundingClientRect();
       const btn  = noBtn.getBoundingClientRect();
-
       const padding = 8;
       const maxX = rect.width  - btn.width  - padding;
       const maxY = rect.height - btn.height - padding;
-
       const x = Math.max(padding, Math.floor(Math.random() * maxX));
       const y = Math.max(padding, Math.floor(Math.random() * maxY));
-
       noBtn.style.left = `${x}px`;
       noBtn.style.top  = `${y}px`;
       noBtn.style.transform = `translate(0,0)`;
     }
 
-    // Móvil: al intentar tocar “No”
-    noBtn.addEventListener('touchstart', (e) => {
-      e.preventDefault();
-      moveNo();
-    }, { passive: false });
+    noBtn.addEventListener('touchstart', (e)=>{ e.preventDefault(); moveNo(); }, { passive:false });
+    noBtn.addEventListener('mouseenter', moveNo);
+    noBtn.addEventListener('click', (e)=>{ e.preventDefault(); moveNo(); });
 
-    // PC: al acercar el mouse
-    noBtn.addEventListener('mouseenter', () => {
-      moveNo();
-    });
-
-    // Si alcanzan a dar click
-    noBtn.addEventListener('click', (e) => {
-      e.preventDefault();
-      moveNo();
-    });
-
-    // Corazones al presionar YES
     function spawnHearts(total = 120){
       function createHeart(){
         const el = document.createElement('div');
         el.className = 'heart';
-
         const hearts = ['💖','💘','💝','💗','💞','💕'];
         el.textContent = hearts[Math.floor(Math.random() * hearts.length)];
-
         const x = Math.random() * 100;
         const drift = (Math.random() * 30 - 15);
         const s = 0.8 + Math.random() * 1.6;
         const r = (Math.random() * 60 - 30);
         const t = 1.8 + Math.random() * 1.8;
-
         el.style.setProperty('--x', `${x}vw`);
         el.style.setProperty('--drift', `${drift}vw`);
         el.style.setProperty('--s', s);
         el.style.setProperty('--r', `${r}deg`);
         el.style.animationDuration = `${t}s`;
         el.style.fontSize = `${18 + Math.random() * 30}px`;
-
         document.body.appendChild(el);
         el.addEventListener('animationend', () => el.remove());
       }
-
       let created = 0;
-      const interval = setInterval(() => {
+      const interval = setInterval(()=>{
         for(let i=0;i<3;i++){
           if(created >= total) break;
-          createHeart();
-          created++;
+          createHeart(); created++;
         }
         if(created >= total) clearInterval(interval);
       }, 35);
-
-      setTimeout(() => clearInterval(interval), 4200);
+      setTimeout(()=> clearInterval(interval), 4200);
     }
 
-    yesBtn.addEventListener('click', () => {
+    yesBtn.addEventListener('click', ()=>{
+      startMusic();
       msg.style.display = 'block';
       question.textContent = "❤️‍🔥 ¡NICEEEEEE!";
       yesBtn.classList.add('pop');
-
-      // cambia imagen cuando diga YES (si tienes el gif)
       pic.src = "minion_feliz.gif";
       pic.alt = "Minion feliz";
-
-      // desactiva botones
       yesBtn.disabled = true;
       noBtn.disabled = true;
       noBtn.style.opacity = '0.5';
-
-      // muestra el botón final
       finalBtn.style.display = 'inline-block';
-
       spawnHearts(150);
     });
 
-    finalBtn.addEventListener('click', () => {
-      // muestra la foto de ustedes
+    finalBtn.addEventListener('click', ()=>{
       usPhoto.style.display = 'block';
       usPhoto.classList.add('pop');
-
-      // opcional: cambia texto
       question.textContent = "💛 Nosotros 🥹";
       finalBtn.textContent = "Awwww 😭💖";
       finalBtn.disabled = true;
-
-      // opcional: vuelve a soltar corazones
       spawnHearts(120);
     });
 
-    // posición inicial
     moveNo();
   </script>
 </body>
